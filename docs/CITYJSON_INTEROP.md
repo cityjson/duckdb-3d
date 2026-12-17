@@ -16,9 +16,9 @@ conditional on which `cityjson` build produced the bytes.
 ## Which `cityjson` build
 
 **The sibling `../duckdb-cityjson` checkout, built locally.** `make test_full`
-stages that file, and every example in this repo is run against it. No community
-build of `cityjson` exists for DuckDB v2.0.0 yet, so `INSTALL cityjson FROM community`
-has nothing to install.
+stages that file, and every example in this repo is run against it, so the
+two extensions are tested together before either is released. To use them without
+building, `INSTALL cityjson FROM community` serves a signed build for DuckDB v2.0.0.
 
 `cityjson` emits **one column pair per LoD present**: a `geometry_lod2_2` `BLOB`
 (WKB) and a `geometry_properties_lod2_2` `STRUCT` sidecar, and so on for each LoD.
@@ -248,10 +248,10 @@ is how you test against another build:
 make test_full CITYJSON_EXTENSION=/path/to/cityjson.duckdb_extension
 ```
 
-Nothing is downloaded from the community repository any more, so the old
-"origin is different" conflict — DuckDB refusing to re-`INSTALL` an extension
-whose origin does not match the installed copy — no longer arises for
-`cityjson`. `build/test_home` is still wiped and reseeded with `httpfs` alone
+`test_full` downloads nothing from the community repository, so DuckDB's
+"origin is different" conflict — refusing to re-`INSTALL` an extension whose
+origin does not match the installed copy — does not arise for `cityjson`.
+`build/test_home` is wiped and reseeded with `httpfs` alone
 before each run — it has to be, since an extension installed there from one
 repository path cannot be re-installed from another — and `build/ext_cache`
 still holds the downloaded `httpfs` and `spatial` copies so the download happens

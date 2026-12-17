@@ -84,8 +84,8 @@ make test_all      # test_debug + test_cpp
 
 **`make test_full` is the target to verify against.** It builds (release), stages the gated
 extensions, and runs both suites, so `require cityjson` / `require spatial` tests execute
-instead of skipping. It needs network access, and a locally built `../duckdb-cityjson` — the
-community-published `cityjson` is stale and no longer supported (docs/CITYJSON_INTEROP.md).
+instead of skipping. It needs network access, and a locally built `../duckdb-cityjson`: the
+target stages that file, not the community build (docs/CITYJSON_INTEROP.md).
 
 **`make test`, `test_debug`, and `test_all` do not build.** The ci-tools targets run whatever
 binary `build/release` / `build/debug` already holds, so a stale build reports results for
@@ -158,6 +158,14 @@ when you want them to execute. Bypass with `git push --no-verify`.
 
 Neither hook runs `clang-tidy`; CI's tidy pass is too heavy for a hook. Run `just tidy`
 before a push you expect to be scrutinised.
+
+## GitHub Actions
+
+**Workflow actions are locked.** `.github/workflows/actions.lock` records the commit behind
+every action the workflows use, and the runner executes that commit. After adding a workflow or
+changing a `uses:` line, run `gh actions-lock` (the `github/gh-actions-lock` extension) and
+commit the lockfile with the workflow: a workflow whose entry is missing or stale does not
+start. Never edit the lockfile by hand.
 
 ## Model roles
 

@@ -37,9 +37,9 @@ EXT_CACHE_HOME := $(PROJ_DIR)build/ext_cache
 TEST_RUN_HOME := $(PROJ_DIR)build/test_home
 
 # The cityjson build the gated interop tests bind against. A LOCAL build of the
-# sibling duckdb-cityjson checkout — the published community extension still
-# emits the pre-per-LoD `geometry` / `geometry_properties` columns, and the tests
-# target `geometry_lod<X>` / `geometry_properties_lod<X>` only. Override to point
+# sibling duckdb-cityjson checkout, so that the two extensions are tested
+# together before either is released. The tests target the per-LoD columns
+# `geometry_lod<X>` / `geometry_properties_lod<X>` only. Override to point
 # elsewhere. See docs/CITYJSON_INTEROP.md.
 CITYJSON_EXTENSION ?= $(PROJ_DIR)../duckdb-cityjson/build/release/extension/cityjson/cityjson.duckdb_extension
 
@@ -82,9 +82,8 @@ test_all: test_debug test_cpp
 #      linked into the binary, but the INSTALL step still has to find a file, so
 #      the freshly built .duckdb_extension is staged alongside the others.
 #   2. cityjson comes from $(CITYJSON_EXTENSION) — the sibling duckdb-cityjson
-#      build, NOT `INSTALL cityjson FROM community`. The published community
-#      build emits the pre-per-LoD column shape the interop tests no longer
-#      target, so a community copy makes them fail rather than skip.
+#      build, NOT `INSTALL cityjson FROM community`: the interop tests check
+#      unreleased changes of the two extensions against each other.
 #   3. httpfs is in the local repository too: the remote Delft test autoloads
 #      it, and the runner's autoinstall resolves against LOCAL_EXTENSION_REPO.
 #
@@ -98,9 +97,8 @@ test_full:
 	  echo "!! cityjson extension not found at:"; \
 	  echo "!!   $(CITYJSON_EXTENSION)"; \
 	  echo "!! Build the sibling checkout — (cd ../duckdb-cityjson && GEN=ninja make release)"; \
-	  echo "!! — or set CITYJSON_EXTENSION to another build. The published community"; \
-	  echo "!! extension is NOT supported: it still emits the flat geometry /"; \
-	  echo "!! geometry_properties columns. See docs/CITYJSON_INTEROP.md."; \
+	  echo "!! — or set CITYJSON_EXTENSION to another build."; \
+	  echo "!! See docs/CITYJSON_INTEROP.md."; \
 	  exit 1; \
 	fi; \
 	$(MAKE) release; \
